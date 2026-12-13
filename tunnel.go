@@ -267,8 +267,12 @@ func (t *Tunnel) Dial(target string) (*Connection, error) {
 	return t.DialContext(context.Background(), target)
 }
 
+// lookupIPAddr resolves target hostnames for dispatch keys. Tests replace it.
+var lookupIPAddr = (&net.Resolver{}).LookupIPAddr
+
 // DialContext is like Dial but respects context cancellation.
-// The context is used for DNS resolution of the target hostname.
+// The context is used for DNS resolution of the target hostname, unless
+// Config.DisableLocalDNS is set.
 func (t *Tunnel) DialContext(ctx context.Context, target string) (*Connection, error) {
 	if !t.running.Load() {
 		return nil, fmt.Errorf("tunnel not connected")
@@ -292,9 +296,8 @@ func (t *Tunnel) DialContext(ctx context.Context, target string) (*Connection, e
 	// DNS failure is non-fatal: the conn still works via hostname key
 	// and allConns broadcast fallback in readLoop.
 	var resolvedKeys []string
-	if ip := net.ParseIP(host); ip == nil {
-		resolver := &net.Resolver{}
-		if ips, err := resolver.LookupIPAddr(ctx, host); err == nil {
+	if ip := net.ParseIP(host); ip == nil && !t.config.DisableLocalDNS {
+		if ips, err := lookupIPAddr(ctx, host); err == nil {
 			resolvedKeys = make([]string, 0, len(ips))
 			for _, resolved := range ips {
 				// Normalize IPv4-mapped IPv6 to plain IPv4 so keys match those

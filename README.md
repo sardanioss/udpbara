@@ -163,6 +163,7 @@ mgr.CloseAll()
 | `TCPKeepAlivePeriod` | 30s | Keepalive probe interval |
 | `ConnectTimeout` | 10s | Proxy connection timeout |
 | `AutoReconnect` | `true` | Auto-reconnect on control drop |
+| `DisableLocalDNS` | `false` | Leave hostname resolution to the proxy; no local lookup for dispatch keys |
 
 ## License
 

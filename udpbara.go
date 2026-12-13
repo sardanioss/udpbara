@@ -64,6 +64,15 @@ type Config struct {
 	// Default: true.
 	AutoReconnect bool
 
+	// DisableLocalDNS stops Dial from resolving the target hostname with the
+	// local resolver. That lookup only adds dispatch keys for replies the
+	// relay sends from an IP, but it sends the hostname to the local DNS
+	// server, outside the proxy, and can stall Dial while it times out.
+	// With it set, the proxy alone resolves the hostname, and replies from
+	// an IP reach the connection through the broadcast fallback.
+	// Default: false.
+	DisableLocalDNS bool
+
 	// Logger is an optional logger for tunnel events.
 	// If nil, no logging is performed. Default: nil.
 	Logger Logger
